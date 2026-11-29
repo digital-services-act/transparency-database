@@ -45,6 +45,8 @@ class Kernel extends ConsoleKernel
 
     private const string DAILY_NOON = '12:00';
 
+    private const string DAILY_TWO_PM = '14:00';
+
     #[\Override]
     protected function schedule(Schedule $schedule): void
     {
@@ -80,7 +82,17 @@ class Kernel extends ConsoleKernel
 
                 $schedule->command('exports:check-yesterday')
                     ->dailyAt(self::DAILY_NOON)
-                    ->timezone('Europe/Brussels');
+                    ->timezone('UTC');
+
+                $schedule->exec(sprintf(
+                    '%s %s',
+                    escapeshellarg(base_path('pipeline/.venv/bin/python')),
+                    escapeshellarg(base_path('pipeline/pipeline.py')),
+                ))
+                    ->dailyAt(self::DAILY_TWO_PM)
+                    ->timezone('UTC')
+                    ->withoutOverlapping(120)
+                    ->sendOutputTo(storage_path('logs/parquet-pipeline.log'));
 
                 // Home page caching once daily at 9
                 $schedule->command('enrich-home-page-cache --grandtotal')->dailyAt(self::DAILY_NINE_AM);

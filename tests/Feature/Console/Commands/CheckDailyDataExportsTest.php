@@ -82,6 +82,7 @@ class CheckDailyDataExportsTest extends TestCase
 
         $report = implode("\n", [
             '2026/11/19',
+            'Aggregates URL -> https://transparency.dsa.ec.europa.eu/explore-data/download/aggregates-2026-11-19.json',
             'Aggregates -> Good 3 Combos',
             'CSVs -> Good, SORs total: 30 006 787 full size: 23 GB',
             'CSVs completed_at -> 2026-11-20 08:00:00',
@@ -92,6 +93,7 @@ class CheckDailyDataExportsTest extends TestCase
 
         $this->artisan('exports:check-yesterday')
             ->expectsOutput('2026/11/19')
+            ->expectsOutput('Aggregates URL -> https://transparency.dsa.ec.europa.eu/explore-data/download/aggregates-2026-11-19.json')
             ->expectsOutput('Aggregates -> Good 3 Combos')
             ->expectsOutput('CSVs -> Good, SORs total: 30 006 787 full size: 23 GB')
             ->expectsOutput('CSVs completed_at -> 2026-11-20 08:00:00')
@@ -161,6 +163,7 @@ class CheckDailyDataExportsTest extends TestCase
 
         $this->artisan('exports:check-yesterday')
             ->expectsOutput('2026/11/19')
+            ->expectsOutput('Aggregates URL -> https://transparency.dsa.ec.europa.eu/explore-data/download/aggregates-2026-11-19.json')
             ->expectsOutput('Aggregates -> 404 Not Found')
             ->expectsOutput('CSVs -> Not present!')
             ->assertFailed();

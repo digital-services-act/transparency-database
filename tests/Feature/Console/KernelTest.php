@@ -36,12 +36,12 @@ class KernelTest extends TestCase
         $this->invokeProtectedMethod($kernel, 'schedule', [$schedule]);
 
         $events = collect($schedule->events());
-        $this->assertCount(14, $events);
+        $this->assertCount(15, $events);
 
         $this->assertTrue($events->contains(function ($event) {
             return str_contains($event->command, 'exports:check-yesterday')
                 && $event->expression === '0 12 * * *'
-                && $event->timezone === 'Europe/Brussels';
+                && $event->timezone === 'UTC';
         }));
 
         $this->assertTrue($events->contains(function ($event) {

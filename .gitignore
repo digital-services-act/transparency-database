@@ -64,5 +64,6 @@ database.sqlite
 .clever.json
 /storage/app/*
 !/storage/app/.gitignore
+/pipeline/.venv/
 .DS_Store
 scratch.sh

@@ -16,7 +16,7 @@ class CheckDailyDataExports extends Command
 {
     private const string AGGREGATES_URL = 'https://transparency.dsa.ec.europa.eu/explore-data/download/aggregates-%s.json';
 
-    private const string DATE_TIMEZONE = 'Europe/Brussels';
+    private const string DATE_TIMEZONE = 'UTC';
 
     protected $signature = 'exports:check-yesterday';
 
@@ -32,6 +32,7 @@ class CheckDailyDataExports extends Command
 
         $report = [
             $date->format('Y/m/d'),
+            sprintf('Aggregates URL -> %s', $aggregateUrl),
             $aggregateStatus,
             $csvStatus,
             sprintf('CSVs completed_at -> %s', $archive?->completed_at ?? 'N/A'),
