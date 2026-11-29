@@ -19,6 +19,7 @@ class CheckDailyDataExportsTest extends TestCase
     {
         parent::setUp();
 
+        config(['app.url' => 'https://transparency.dsa.ec.europa.eu']);
         $this->travelTo(Carbon::parse('2026-11-20 12:00:00', 'UTC'));
     }
 
@@ -169,6 +170,24 @@ class CheckDailyDataExportsTest extends TestCase
             ->assertFailed();
 
         Http::assertSentCount(1);
+    }
+
+    public function test_it_uses_the_configured_app_url_for_aggregates(): void
+    {
+        config([
+            'app.env' => 'testing',
+            'app.url' => 'https://sandbox.sor.dsa.ec.europa.eu/',
+        ]);
+        Http::fake([
+            'sandbox.sor.dsa.ec.europa.eu/*' => Http::response('', 404),
+        ]);
+
+        $this->artisan('exports:check-yesterday')
+            ->expectsOutput('Aggregates URL -> https://sandbox.sor.dsa.ec.europa.eu/explore-data/download/aggregates-2026-11-19.json')
+            ->expectsOutput('Aggregates -> 404 Not Found')
+            ->assertFailed();
+
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://sandbox.sor.dsa.ec.europa.eu/explore-data/download/aggregates-2026-11-19.json');
     }
 
     public function test_it_reports_a_connection_failure_for_the_aggregate_download(): void

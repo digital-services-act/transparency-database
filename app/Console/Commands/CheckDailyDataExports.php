@@ -14,18 +14,19 @@ use RuntimeException;
 
 class CheckDailyDataExports extends Command
 {
-    private const string AGGREGATES_URL = 'https://transparency.dsa.ec.europa.eu/explore-data/download/aggregates-%s.json';
+    private const string AGGREGATES_PATH = '/explore-data/download/aggregates-%s.json';
 
     private const string DATE_TIMEZONE = 'UTC';
 
     protected $signature = 'exports:check-yesterday';
 
-    protected $description = 'Spot-check yesterday\'s production aggregates and global CSV archive.';
+    protected $description = 'Spot-check yesterday\'s aggregates and global CSV archive.';
 
     public function handle(TeamsWebhookService $teamsWebhook): int
     {
         $date = Carbon::yesterday(self::DATE_TIMEZONE);
-        $aggregateUrl = sprintf(self::AGGREGATES_URL, $date->format('Y-m-d'));
+        $aggregateUrl = rtrim((string) config('app.url'), '/')
+            .sprintf(self::AGGREGATES_PATH, $date->format('Y-m-d'));
         [$aggregateStatus, $aggregatePassed] = $this->checkAggregates($aggregateUrl);
         $archive = $this->globalArchiveFor($date);
         [$csvStatus, $csvPassed] = $this->formatCsvStatus($archive);
