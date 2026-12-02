@@ -103,17 +103,7 @@
                 @else
                     <label for="search-btn" style="visibility: hidden; line-height: 24px; display: block;">Search</label>
                 @endif
-                <button id="search-btn" class="ecl-button ecl-button--primary" type="submit">
-                    <span class="ecl-button__container">
-                        <span class="ecl-button__label" data-ecl-label="true">
-                            Search
-                        </span>
-                        <svg class="ecl-icon ecl-icon--xs ecl-icon--rotate-90 ecl-button__icon ecl-button__icon--after"
-                            focusable="false" aria-hidden="true" data-ecl-icon="">
-                            <x-ecl.icon icon="corner-arrow" />
-                        </svg>
-                    </span>
-                </button>
+                <x-ecl.button label="Search" id="search-btn" type="submit" :icon="true" />
             </div>
         </div>
 
