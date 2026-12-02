@@ -128,7 +128,7 @@ class DataDownloadControllerTest extends TestCase
         $response->assertDontSee('https://example.com/bucket/archive-2024-01-01-light.zip', false);
     }
 
-    public function test_admin_table_shows_parquet_counts_links_and_size_for_global_archives_only(): void
+    public function test_admin_table_shows_parquet_counts_links_and_size_in_existing_columns_for_global_archives_only(): void
     {
         $globalArchive = DayArchive::factory()->completed()->global()->create([
             'date' => '2026-06-01',
@@ -152,23 +152,33 @@ class DataDownloadControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('<div class="ecl-table-responsive">', false);
-        $response->assertSee('<th class="ecl-table__header" scope="col">Parquet</th>', false);
+        $response->assertDontSee('<th class="ecl-table__header" scope="col">Parquet</th>', false);
         $response->assertSee(route('dayarchive.download.parquet', ['dayArchive' => $globalArchive->id]), false);
         $response->assertSee(route('dayarchive.download.parquet.sha1', ['dayArchive' => $globalArchive->id]), false);
+        $response->assertSeeInOrder([
+            'data-ecl-table-header="Full"',
+            route('dayarchive.download', ['dayArchive' => $globalArchive->id, 'type' => 'full']),
+            route('dayarchive.download', ['dayArchive' => $globalArchive->id, 'type' => 'sha1']),
+            route('dayarchive.download.parquet', ['dayArchive' => $globalArchive->id]),
+            route('dayarchive.download.parquet.sha1', ['dayArchive' => $globalArchive->id]),
+            '</td>',
+            'data-ecl-table-header="Size"',
+            'parquet:&nbsp;1.18 MB',
+        ], false);
         $response->assertSee('1&nbsp;234', false);
         $response->assertSee('1&nbsp;230', false);
-        $response->assertSee('1.18 MB', false);
         $response->assertDontSee(route('dayarchive.download.parquet', ['dayArchive' => $platformArchive->id]), false);
         $response->assertDontSee('888', false);
     }
 
-    public function test_non_admin_does_not_see_parquet_column_counts_or_links(): void
+    public function test_non_admin_does_not_see_parquet_counts_links_or_size(): void
     {
         $this->actingAs(User::factory()->create());
         $dayArchive = DayArchive::factory()->completed()->global()->create([
             'date' => '2026-06-01',
             'total' => 510,
             'total_parquet' => 499,
+            'parquet_size' => 1234567,
             'parquet_url' => 'https://example.com/bucket/sor-global-2026-06-01-full.parquet',
             'parquet_sha1_url' => 'https://example.com/bucket/sor-global-2026-06-01-full.parquet.sha1',
         ]);
@@ -176,8 +186,10 @@ class DataDownloadControllerTest extends TestCase
         $response = $this->get('/explore-data/download');
 
         $response->assertOk();
-        $response->assertDontSee('<th class="ecl-table__header">Parquet</th>', false);
+        $response->assertDontSee('<th class="ecl-table__header" scope="col">Parquet</th>', false);
         $response->assertDontSee(route('dayarchive.download.parquet', ['dayArchive' => $dayArchive->id]), false);
+        $response->assertDontSee(route('dayarchive.download.parquet.sha1', ['dayArchive' => $dayArchive->id]), false);
+        $response->assertDontSee('parquet:&nbsp;1.18 MB', false);
         $response->assertDontSee('499', false);
         $response->assertSee('510', false);
     }
