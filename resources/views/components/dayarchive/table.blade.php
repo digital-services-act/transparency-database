@@ -35,9 +35,6 @@
             <th class="ecl-table__header" scope="col">Size</th>
             <th class="ecl-table__header" scope="col">Light</th>
             <th class="ecl-table__header" scope="col">Size</th>
-            @can('administrate')
-                <th class="ecl-table__header" scope="col">Parquet</th>
-            @endcan
         </tr>
         </thead>
     <tbody class="ecl-table__body" style="font-size: smaller;">
@@ -65,10 +62,33 @@
                    class="ecl-link ecl-link--standalone ecl-link--icon ecl-link--icon-after">
                     <span class="ecl-link__label">sha1</span><svg class="ecl-icon ecl-icon--fluid ecl-link__icon" focusable="false" aria-hidden="true"><x-ecl.icon icon="download"/></svg>
                 </a>
+                @can('administrate')
+                    @if(is_null($dayarchive->platform_id) && $dayarchive->parquet_url)
+                        <br>
+                        <a href="{{ route('dayarchive.download.parquet', ['dayArchive' => $dayarchive->id]) }}"
+                           title="Download Parquet archive"
+                           class="ecl-link ecl-link--standalone ecl-link--icon ecl-link--icon-after">
+                            <span class="ecl-link__label">parquet</span><svg class="ecl-icon ecl-icon--fluid ecl-link__icon" focusable="false" aria-hidden="true"><x-ecl.icon icon="download"/></svg>
+                        </a>
+                        @if($dayarchive->parquet_sha1_url)
+                            &nbsp;&nbsp;&nbsp;
+                            <a href="{{ route('dayarchive.download.parquet.sha1', ['dayArchive' => $dayarchive->id]) }}"
+                               title="Download Parquet SHA1 checksum"
+                               class="ecl-link ecl-link--standalone ecl-link--icon ecl-link--icon-after">
+                                <span class="ecl-link__label">sha1</span><svg class="ecl-icon ecl-icon--fluid ecl-link__icon" focusable="false" aria-hidden="true"><x-ecl.icon icon="download"/></svg>
+                            </a>
+                        @endif
+                    @endif
+                @endcan
             </td>
             <td class="ecl-table__cell" data-ecl-table-header="Size">
                 csv:&nbsp;{{human_filesize($dayarchive->size)}}<br/>
                 zip:&nbsp;{{human_filesize($dayarchive->zipsize)}}&nbsp
+                @can('administrate')
+                    @if(is_null($dayarchive->platform_id) && $dayarchive->parquet_url && !is_null($dayarchive->parquet_size))
+                        <br>parquet:&nbsp;{{human_filesize($dayarchive->parquet_size)}}
+                    @endif
+                @endcan
             </td>
             <td class="ecl-table__cell" data-ecl-table-header="Light">
                 <a href="{{ route('dayarchive.download', ['dayArchive' => $dayarchive->id, 'type' => 'light']) }}"
@@ -87,28 +107,6 @@
                 csv:&nbsp;{{human_filesize($dayarchive->sizelight)}}<br>
                 zip:&nbsp;{{human_filesize($dayarchive->ziplightsize)}}
             </td>
-            @can('administrate')
-                <td class="ecl-table__cell" data-ecl-table-header="Parquet">
-                    @if(is_null($dayarchive->platform_id) && $dayarchive->parquet_url)
-                        <a href="{{ route('dayarchive.download.parquet', ['dayArchive' => $dayarchive->id]) }}"
-                           title="Download Parquet archive"
-                           class="ecl-link ecl-link--standalone ecl-link--icon ecl-link--icon-after">
-                            <span class="ecl-link__label">parquet</span><svg class="ecl-icon ecl-icon--fluid ecl-link__icon" focusable="false" aria-hidden="true"><x-ecl.icon icon="download"/></svg>
-                        </a>
-                        @if(!is_null($dayarchive->parquet_size))
-                            &nbsp;{{human_filesize($dayarchive->parquet_size)}}
-                        @endif
-                        @if($dayarchive->parquet_sha1_url)
-                            <br>
-                            <a href="{{ route('dayarchive.download.parquet.sha1', ['dayArchive' => $dayarchive->id]) }}"
-                               title="Download Parquet SHA1 checksum"
-                               class="ecl-link ecl-link--standalone ecl-link--icon ecl-link--icon-after">
-                                <span class="ecl-link__label">sha1</span><svg class="ecl-icon ecl-icon--fluid ecl-link__icon" focusable="false" aria-hidden="true"><x-ecl.icon icon="download"/></svg>
-                            </a>
-                        @endif
-                    @endif
-                </td>
-            @endcan
         </tr>
 
     @endforeach
