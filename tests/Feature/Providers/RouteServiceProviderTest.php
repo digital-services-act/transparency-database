@@ -13,12 +13,11 @@ class RouteServiceProviderTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_authenticated_non_single_api_requests_keep_second_and_minute_limits(): void
+    public function test_authenticated_api_requests_have_second_and_minute_limits(): void
     {
         $user = User::factory()->create();
         $request = Request::create('/api/v1/statement', 'POST');
         $request->setUserResolver(static fn () => $user);
-        $request->setRouteResolver(static fn () => app('router')->getRoutes()->getByName('api.v1.statement.show'));
 
         $limits = RateLimiter::limiter('api')($request);
 

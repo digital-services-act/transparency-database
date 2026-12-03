@@ -15,25 +15,41 @@
     .dayarchive-row:hover {
         background-color: #EBEBEB !important;
     }
+
+    .dayarchive-table {
+        table-layout: auto;
+    }
+
+    .dayarchive-table .ecl-table__header {
+        min-width: 0;
+    }
 </style>
 
-<table class="ecl-table ecl-table--zebra">
-    <thead class="ecl-table__head">
-    <tr class="ecl-table__row">
-        <th class="ecl-table__header">Date</th>
-        <th class="ecl-table__header">Statements of reasons</th>
-        <th class="ecl-table__header">Full</th>
-        <th class="ecl-table__header">Size</th>
-        <th class="ecl-table__header">Light</th>
-        <th class="ecl-table__header">Size</th>
-    </tr>
-    </thead>
+<div class="ecl-table-responsive">
+    <table class="ecl-table ecl-table--zebra dayarchive-table">
+        <thead class="ecl-table__head">
+        <tr class="ecl-table__row">
+            <th class="ecl-table__header" scope="col">Date</th>
+            <th class="ecl-table__header" scope="col">Statements of reasons</th>
+            <th class="ecl-table__header" scope="col">Full</th>
+            <th class="ecl-table__header" scope="col">Size</th>
+            <th class="ecl-table__header" scope="col">Light</th>
+            <th class="ecl-table__header" scope="col">Size</th>
+        </tr>
+        </thead>
     <tbody class="ecl-table__body" style="font-size: smaller;">
     @foreach($dayarchives as $dayarchive)
 
         <tr class="ecl-table__row dayarchive-row">
             <td class="ecl-table__cell" data-ecl-table-header="Date">{{$dayarchive->date->format('Y-m-d')}}</td>
-            <td class="ecl-table__cell" data-ecl-table-header="Statements of reasons">@aif($dayarchive->total)</td>
+            <td class="ecl-table__cell" data-ecl-table-header="Statements of reasons">
+                @aif($dayarchive->total)
+                @can('administrate')
+                    @if(is_null($dayarchive->platform_id) && $dayarchive->parquet_url && !is_null($dayarchive->total_parquet))
+                        / @aif($dayarchive->total_parquet)
+                    @endif
+                @endcan
+            </td>
             <td class="ecl-table__cell" data-ecl-table-header="Full">
                 <a href="{{ route('dayarchive.download', ['dayArchive' => $dayarchive->id, 'type' => 'full']) }}"
                    title="Download full archive"
@@ -46,10 +62,33 @@
                    class="ecl-link ecl-link--standalone ecl-link--icon ecl-link--icon-after">
                     <span class="ecl-link__label">sha1</span><svg class="ecl-icon ecl-icon--fluid ecl-link__icon" focusable="false" aria-hidden="true"><x-ecl.icon icon="download"/></svg>
                 </a>
+                @can('administrate')
+                    @if(is_null($dayarchive->platform_id) && $dayarchive->parquet_url)
+                        <br>
+                        <a href="{{ route('dayarchive.download.parquet', ['dayArchive' => $dayarchive->id]) }}"
+                           title="Download Parquet archive"
+                           class="ecl-link ecl-link--standalone ecl-link--icon ecl-link--icon-after">
+                            <span class="ecl-link__label">parquet</span><svg class="ecl-icon ecl-icon--fluid ecl-link__icon" focusable="false" aria-hidden="true"><x-ecl.icon icon="download"/></svg>
+                        </a>
+                        @if($dayarchive->parquet_sha1_url)
+                            &nbsp;&nbsp;&nbsp;
+                            <a href="{{ route('dayarchive.download.parquet.sha1', ['dayArchive' => $dayarchive->id]) }}"
+                               title="Download Parquet SHA1 checksum"
+                               class="ecl-link ecl-link--standalone ecl-link--icon ecl-link--icon-after">
+                                <span class="ecl-link__label">sha1</span><svg class="ecl-icon ecl-icon--fluid ecl-link__icon" focusable="false" aria-hidden="true"><x-ecl.icon icon="download"/></svg>
+                            </a>
+                        @endif
+                    @endif
+                @endcan
             </td>
             <td class="ecl-table__cell" data-ecl-table-header="Size">
                 csv:&nbsp;{{human_filesize($dayarchive->size)}}<br/>
                 zip:&nbsp;{{human_filesize($dayarchive->zipsize)}}&nbsp
+                @can('administrate')
+                    @if(is_null($dayarchive->platform_id) && $dayarchive->parquet_url && !is_null($dayarchive->parquet_size))
+                        <br>parquet:&nbsp;{{human_filesize($dayarchive->parquet_size)}}
+                    @endif
+                @endcan
             </td>
             <td class="ecl-table__cell" data-ecl-table-header="Light">
                 <a href="{{ route('dayarchive.download', ['dayArchive' => $dayarchive->id, 'type' => 'light']) }}"
@@ -71,8 +110,9 @@
         </tr>
 
     @endforeach
-    </tbody>
-</table>
+        </tbody>
+    </table>
+</div>
 
 
 {{ $dayarchives->links('paginator') }}
