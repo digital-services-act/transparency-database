@@ -25,7 +25,11 @@ Route::middleware('auth:sanctum')->group(static function () {
     Route::get('statement/existing-puid/{puid}', [StatementAPIController::class, 'existingPuid'])->name('api.v1.statement.existing-puid')->can('view statements');
     Route::post('statement', [StatementAPIController::class, 'store'])->name('api.v1.statement.store')->can('create statements');
     Route::post('statements', [StatementMultipleAPIController::class, 'store'])
-        ->middleware(['throttle:api-multiple', 'multi.concurrency'])
+        ->middleware([
+            'throttle:api-multiple',
+            // Temporarily disabled for this release; revisit the concurrency cap after release.
+            // 'multi.concurrency',
+        ])
         ->name('api.v1.statements.store')
         ->can('create statements');
 

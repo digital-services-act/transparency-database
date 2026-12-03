@@ -55,7 +55,7 @@ class StatementMultipleConcurrencyTestControllerTest extends TestCase
             ->assertStatus(Response::HTTP_FORBIDDEN);
     }
 
-    public function test_it_uses_the_same_limits_as_the_multi_statement_endpoint(): void
+    public function test_non_production_concurrency_probe_keeps_its_rate_and_concurrency_middleware(): void
     {
         $route = app('router')->getRoutes()->getByName('api.v1.statements.concurrency-test');
 

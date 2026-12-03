@@ -79,11 +79,12 @@ class LimitConcurrentMultiStatementRequestsTest extends TestCase
         $this->assertSame('multi-api-concurrency:{user:7}', LimitConcurrentMultiStatementRequests::funnelKey($this->requestForUser(7, null)));
     }
 
-    public function test_multi_statement_route_uses_the_concurrency_limit(): void
+    public function test_multi_statement_route_temporarily_skips_the_concurrency_limit(): void
     {
         $middleware = Route::getRoutes()->getByName('api.v1.statements.store')->gatherMiddleware();
 
-        $this->assertContains('multi.concurrency', $middleware);
+        $this->assertContains('throttle:api-multiple', $middleware);
+        $this->assertNotContains('multi.concurrency', $middleware);
     }
 
     private function requestForUser(int $user_id, ?int $platform_id): Request
