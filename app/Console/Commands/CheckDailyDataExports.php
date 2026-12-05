@@ -38,6 +38,7 @@ class CheckDailyDataExports extends Command
             $csvStatus,
             sprintf('CSVs completed_at -> %s', $archive?->completed_at ?? 'N/A'),
             sprintf('failed_jobs -> %s rows', number_format(DB::table('failed_jobs')->count(), 0, '.', ' ')),
+            sprintf('180 days ago: %s', Carbon::now(self::DATE_TIMEZONE)->subDays(180)->format('Y-m-d')),
             sprintf('statements_beta min(created_at) -> %s', DB::table('statements_beta')->min('created_at') ?? 'N/A'),
             sprintf('platform_puids min(created_at) -> %s', DB::table('platform_puids')->min('created_at') ?? 'N/A'),
         ];

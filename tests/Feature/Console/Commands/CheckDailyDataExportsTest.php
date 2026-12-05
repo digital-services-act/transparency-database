@@ -88,6 +88,7 @@ class CheckDailyDataExportsTest extends TestCase
             'CSVs -> Good, SORs total: 30 006 787 full size: 23 GB',
             'CSVs completed_at -> 2026-11-20 08:00:00',
             'failed_jobs -> 2 rows',
+            '180 days ago: 2026-05-24',
             'statements_beta min(created_at) -> 2024-03-02 08:00:00',
             'platform_puids min(created_at) -> 2023-03-02 08:00:00',
         ]);
@@ -99,6 +100,7 @@ class CheckDailyDataExportsTest extends TestCase
             ->expectsOutput('CSVs -> Good, SORs total: 30 006 787 full size: 23 GB')
             ->expectsOutput('CSVs completed_at -> 2026-11-20 08:00:00')
             ->expectsOutput('failed_jobs -> 2 rows')
+            ->expectsOutput('180 days ago: 2026-05-24')
             ->expectsOutput('statements_beta min(created_at) -> 2024-03-02 08:00:00')
             ->expectsOutput('platform_puids min(created_at) -> 2023-03-02 08:00:00')
             ->expectsOutput('Teams card sent.')
