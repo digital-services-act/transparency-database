@@ -81,6 +81,8 @@ return [
 
     'timezone' => 'UTC',
 
+    'schedule_timezone' => 'UTC',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

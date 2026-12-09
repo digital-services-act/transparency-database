@@ -81,7 +81,7 @@
     </div>
 
 </div>
-<form method="get" id="platform">
+<form method="get" action="{{ route('dayarchive.index') }}" id="platform">
     <div class="ecl-row ecl-u-mt-l" style="border-width: 50px;">
 
         <div class="ecl-col-l-2">
@@ -103,42 +103,12 @@
                 @else
                     <label for="search-btn" style="visibility: hidden; line-height: 24px; display: block;">Search</label>
                 @endif
-                <button id="search-btn" class="ecl-button ecl-button--primary" type="submit">
-                    <span class="ecl-button__container">
-                        <span class="ecl-button__label" data-ecl-label="true">
-                            Search
-                        </span>
-                        <svg class="ecl-icon ecl-icon--xs ecl-icon--rotate-90 ecl-button__icon ecl-button__icon--after"
-                            focusable="false" aria-hidden="true" data-ecl-icon="">
-                            <x-ecl.icon icon="corner-arrow" />
-                        </svg>
-                    </span>
-                </button>
+                <x-ecl.button label="Search" id="search-btn" type="submit" :icon="true" />
             </div>
         </div>
 
     </div>
 </form>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        var form = document.getElementById("platform");
-
-        // Function to submit the form
-        function submitForm() {
-            form.submit();
-        }
-
-        // Attach event listeners to input fields
-        var fromInput = document.getElementById("from_date");
-        var toInput = document.getElementById("to_date");
-        var platformInput = document.getElementById("platform_id");
-
-        fromInput.addEventListener("change", submitForm);
-        toInput.addEventListener("change", submitForm);
-        platformInput.addEventListener("change", submitForm);
-    });
-
-</script>
 
 <x-dayarchive.table :dayarchives="$dayarchives" />
 
